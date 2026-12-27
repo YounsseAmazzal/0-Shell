@@ -3,25 +3,41 @@ use std::{
     fs,
     io::{self, Write},
     os::unix::ffi::OsStrExt,
+    path::Path,
 };
 
-fn list_current_directory() -> io::Result<()> {
-    let mut names: Vec<OsString> = fs::read_dir(".")?
+fn list_path(path: &Path, multiple: bool, stdout: &mut impl Write) -> io::Result<()> {
+    let metadata = fs::metadata(path).or_else(|_| fs::symlink_metadata(path))?;
+    if !metadata.is_dir() {
+        stdout.write_all(path.as_os_str().as_bytes())?;
+        return stdout.write_all(b"\n");
+    }
+
+    let mut names: Vec<OsString> = fs::read_dir(path)?
         .map(|entry| entry.map(|entry| entry.file_name()))
         .collect::<io::Result<_>>()?;
     names.sort();
 
-    let mut stdout = io::stdout().lock();
+    if multiple {
+        writeln!(stdout, "{}:", path.display())?;
+    }
     for name in names {
         if !name.as_bytes().starts_with(b".") {
             stdout.write_all(name.as_bytes())?;
             stdout.write_all(b"\n")?;
         }
     }
-    stdout.flush()
+    Ok(())
 }
 
 fn main() -> std::process::ExitCode {
     utilities::utility!(b"ls");
-    utilities::finish("ls", list_current_directory())
+    let args = utilities::operands();
+    let current = [OsString::from(".")];
+    let paths: &[OsString] = if args.is_empty() { &current } else { &args };
+    let mut stdout = io::stdout().lock();
+    utilities::each("ls", paths, |path| {
+        list_path(path, paths.len() > 1, &mut stdout)?;
+        stdout.flush()
+    })
 }
