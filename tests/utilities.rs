@@ -70,6 +70,36 @@ fn ls() {
     s.fail("ls", &["-z"]);
     s.fail("ls", &["missing"]);
 }
+
+#[test]
+fn ls_long_listing() {
+    use std::os::unix::fs::MetadataExt;
+    let s = Session::new();
+    fs::create_dir(s.path("dir")).unwrap();
+    assert_eq!(s.ok("ls", &["-l", "dir"]), "total 0\n");
+
+    let file = s.path("dir/notes");
+    fs::write(&file, "abc").unwrap();
+    fs::write(s.path("dir/.hidden"), "hidden").unwrap();
+    fs::set_permissions(&file, fs::Permissions::from_mode(0o640)).unwrap();
+    let info = file.metadata().unwrap();
+    let listing = s.ok("ls", &["-l", "dir"]);
+    let mut lines = listing.lines();
+    assert_eq!(
+        lines.next().unwrap(),
+        format!("total {}", info.blocks().div_ceil(2))
+    );
+    let entry = lines.next().unwrap();
+    assert!(entry.starts_with(&format!("-rw-r----- 1 {} {} ", info.uid(), info.gid())));
+    assert_eq!(entry.split_whitespace().nth(4), Some("3"));
+    assert!(entry.ends_with(" notes"));
+    assert_eq!(lines.next(), None);
+
+    symlink("dir", s.path("link")).unwrap();
+    let link = s.ok("ls", &["-l", "link"]);
+    assert!(link.starts_with('l') && link.ends_with(" link -> dir\n"));
+}
+
 #[test]
 fn cp() {
     let s = Session::new();
