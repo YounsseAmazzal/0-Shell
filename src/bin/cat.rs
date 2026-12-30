@@ -5,7 +5,6 @@ use std::{
     path::Path,
 };
 fn main() -> std::process::ExitCode {
-    utilities::utility!(b"cat");
     let mut paths = utilities::operands();
     if paths.is_empty() {
         paths.push("-".into());

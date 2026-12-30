@@ -1,0 +1,20 @@
+[package]
+name = "shell"
+version = "0.1.0"
+edition = "2024"
+default-run = "0-shell"
+
+[[bin]]
+name = "0-shell"
+path = "src/main.rs"
+
+[lib]
+name = "utilities"
+
+[dependencies]
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+libc = "0.2"
+nix = { version = "0.31", features = ["fs", "process", "signal"] }
+
+[dev-dependencies]
+tempfile = "3"

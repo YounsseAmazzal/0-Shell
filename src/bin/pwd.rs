@@ -12,6 +12,5 @@ fn pwd() -> io::Result<()> {
     out.flush()
 }
 fn main() -> std::process::ExitCode {
-    utilities::utility!(b"pwd");
     utilities::finish("pwd", pwd())
 }

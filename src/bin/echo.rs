@@ -25,6 +25,5 @@ fn echo() -> io::Result<()> {
     out.flush()
 }
 fn main() -> std::process::ExitCode {
-    utilities::utility!(b"echo");
     utilities::finish("echo", echo())
 }
