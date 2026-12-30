@@ -1,20 +1,8 @@
-[package]
-name = "shell"
-version = "0.1.0"
-edition = "2024"
-default-run = "0-shell"
+[workspace]
+members = ["crates/*"]
+resolver = "3"
 
-[[bin]]
-name = "0-shell"
-path = "src/main.rs"
-
-[lib]
-name = "utilities"
-
-[dependencies]
-chrono = { version = "0.4", default-features = false, features = ["clock"] }
+[workspace.dependencies]
 libc = "0.2"
-nix = { version = "0.31", features = ["fs", "process", "signal"] }
-
-[dev-dependencies]
+nix = "0.31"
 tempfile = "3"

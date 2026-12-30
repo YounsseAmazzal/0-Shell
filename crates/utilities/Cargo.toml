@@ -1,0 +1,16 @@
+[package]
+name = "utilities"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+libc.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+nix = { workspace = true, features = ["process"] }
+
+[[test]]
+name = "utilities"
+path = "../../tests/utilities.rs"

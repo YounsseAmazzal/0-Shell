@@ -33,7 +33,7 @@ impl Session {
         input: &str,
         limit: Option<libc::rlim_t>,
     ) -> Output {
-        let path = Path::new(env!("CARGO_BIN_EXE_0-shell")).with_file_name(bin);
+        let path = Path::new(crate::BINARY).with_file_name(bin);
         let path = CString::new(path.as_os_str().as_bytes()).unwrap();
         let cwd = CString::new(self.0.path().as_os_str().as_bytes()).unwrap();
         let argv: Vec<_> = std::iter::once(bin)

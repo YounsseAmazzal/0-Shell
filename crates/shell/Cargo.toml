@@ -1,0 +1,23 @@
+[package]
+name = "shell"
+version = "0.1.0"
+edition = "2024"
+default-run = "0-shell"
+
+[[bin]]
+name = "0-shell"
+path = "src/main.rs"
+
+[dependencies]
+executor = { path = "../executor" }
+parser = { path = "../parser" }
+nix.workspace = true
+
+[dev-dependencies]
+libc.workspace = true
+tempfile.workspace = true
+nix = { workspace = true, features = ["process"] }
+
+[[test]]
+name = "shell"
+path = "../../tests/shell.rs"

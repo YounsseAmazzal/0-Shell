@@ -10,7 +10,7 @@ Use Rust 2024 on Linux with `/proc` mounted. Build all binaries together so the
 shell can find its utilities in the same directory.
 
 ```sh
-cargo build
+cargo build --workspace
 ./target/debug/0-shell
 ```
 
@@ -23,7 +23,7 @@ ls -laF
 echo first > example.txt
 echo second >> example.txt
 cat < example.txt
-cd src; pwd
+cd crates; pwd
 exit
 ```
 
@@ -31,11 +31,14 @@ Ctrl+C interrupts a running pipeline. Ctrl+D at an empty prompt exits.
 
 ## Read the code
 
-- [main.rs](src/main.rs) reads one line and prints the next prompt.
-- [parser.rs](src/parser.rs) splits words and operators, then checks the whole line.
-- [executor.rs](src/executor.rs) handles built-ins and redirects.
-- [process.rs](src/process.rs) connects pipes, calls `fork` and `execve`, and waits for each child.
-- [src/bin](src/bin) contains one file per utility. [lib.rs](src/lib.rs) contains shared helpers.
+The [shell](crates/shell/src/main.rs) reads a line and passes it to the parser.
+
+- [lexer](crates/lexer/src/lib.rs) splits the input into words and operators.
+- [parser](crates/parser/src/lib.rs) checks the syntax and builds pipelines.
+- [ast](crates/ast/src/lib.rs) defines commands and redirections.
+- [resolver](crates/resolver/src/lib.rs) finds executables and prepares their arguments and environment.
+- [executor](crates/executor/src/lib.rs) handles built-ins and redirections. Its [process module](crates/executor/src/process.rs) runs pipelines and waits for children.
+- [utilities](crates/utilities/src/bin) contains one file per utility and uses [shared helpers](crates/utilities/src/lib.rs).
 
 The shell runs `cd` itself because a child can only change its own working directory.
 The shell accepts only the listed names and looks for regular files beside its own
@@ -45,16 +48,16 @@ trusted because the shell assumes those files came from your build.
 ## Tests
 
 ```sh
-cargo test
-cargo test --test utilities ls
+cargo test --workspace
+cargo test -p utilities --test utilities ls
 ```
 
 The [shell tests](tests/shell.rs) run command lines in temporary directories.
 The [utility tests](tests/utilities.rs) run the programs directly.
 
-When adding a utility, create `src/bin/<name>.rs`, add its name in `exec` in
-[process.rs](src/process.rs),
-and remove the corresponding `#[ignore]` in the utility tests.
+When adding a utility, create `crates/utilities/src/bin/<name>.rs`, add its name
+to `executable` in the [resolver](crates/resolver/src/lib.rs), and remove the
+corresponding `#[ignore]` in the utility tests.
 
 ## Reference
 

@@ -1,11 +1,11 @@
-use crate::{executor::redirects, parser::Command};
+use super::redirects;
+use ast::Command;
 use nix::errno::Errno;
 use nix::sys::signal::Signal::*;
 use nix::sys::signal::{SaFlags, SigAction, SigHandler, SigSet, Signal, kill, sigaction};
 use nix::sys::wait::{WaitStatus, waitpid};
 use nix::unistd::{ForkResult, Pid, dup2_stdin, dup2_stdout, execve, fork, pipe};
-use std::os::{fd::OwnedFd, unix::ffi::OsStrExt};
-use std::{env, ffi::CString, io};
+use std::{io, os::fd::OwnedFd};
 
 // Interrupt the prompt's read without exiting the shell.
 extern "C" fn interrupt(_: i32) {}
@@ -23,32 +23,9 @@ pub fn init_signals() -> io::Result<()> {
 }
 
 fn exec(cmd: &Command) -> io::Result<()> {
-    let name = cmd.name.as_str();
-    if !matches!(name, "echo" | "pwd" | "ls" | "cat") {
-        return Err(io::ErrorKind::NotFound.into());
-    }
-
-    // Look only beside the shell, without following symlinks or searching PATH.
-    let path = env::current_exe()?.with_file_name(name);
-    if !path.symlink_metadata()?.is_file() {
-        return Err(io::ErrorKind::PermissionDenied.into());
-    }
-    let path = CString::new(path.as_os_str().as_bytes())?;
-    let mut args = vec![CString::new(name)?];
-    for arg in &cmd.args {
-        args.push(CString::new(arg.as_str())?);
-    }
-    let mut vars = Vec::new();
-    for (mut key, mut value) in env::vars_os() {
-        if key == "PWD"
-            && let Ok(dir) = env::current_dir()
-        {
-            value = dir.into_os_string();
-        }
-        key.push("=");
-        key.push(value);
-        vars.push(CString::new(key.as_bytes())?);
-    }
+    let path = resolver::executable(&cmd.name)?;
+    let args = resolver::arguments(cmd)?;
+    let vars = resolver::environment()?;
     execve(&path, &args, &vars)?
 }
 

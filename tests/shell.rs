@@ -1,4 +1,5 @@
 mod common;
+const BINARY: &str = env!("CARGO_BIN_EXE_0-shell");
 use common::{Output, Session};
 use std::fs;
 

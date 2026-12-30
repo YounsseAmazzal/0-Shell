@@ -1,7 +1,3 @@
-mod executor;
-mod parser;
-mod process;
-
 use std::io::{self, IsTerminal, Write};
 
 // Read one line without taking any of the input that a child like cat may need.
@@ -24,7 +20,7 @@ fn read_line() -> io::Result<Option<String>> {
 }
 
 fn main() -> io::Result<()> {
-    process::init_signals()?;
+    executor::init_signals()?;
     let interactive = io::stdin().is_terminal();
     let mut status = 0;
     loop {

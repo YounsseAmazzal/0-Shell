@@ -1,4 +1,6 @@
-use crate::parser::{Command, Redirect};
+mod process;
+use ast::{Command, Redirect};
+pub use process::init_signals;
 use std::fs::{File, OpenOptions};
 use std::{env, io};
 
@@ -8,7 +10,7 @@ pub fn run(pipeline: &[Command], status: i32) -> io::Result<i32> {
         .iter()
         .find(|cmd| cmd.name == "cd" || cmd.name == "exit")
     else {
-        return crate::process::pipeline(pipeline);
+        return process::pipeline(pipeline);
     };
     if pipeline.len() > 1 {
         return Err(io::Error::other("built-ins cannot be piped"));
@@ -42,7 +44,7 @@ pub fn run(pipeline: &[Command], status: i32) -> io::Result<i32> {
 }
 
 // Open files in order. Replacing a File closes the previous one.
-pub fn redirects(cmd: &Command) -> io::Result<(Option<File>, Option<File>)> {
+fn redirects(cmd: &Command) -> io::Result<(Option<File>, Option<File>)> {
     let mut input = None;
     let mut output = None;
     for (kind, path) in &cmd.redirects {

@@ -1,4 +1,5 @@
 mod common;
+const BINARY: &str = env!("CARGO_BIN_EXE_echo");
 use common::Session;
 use std::{
     fs,
@@ -31,7 +32,7 @@ fn pwd() {
     s.fail("pwd", &["extra"]);
 }
 #[test]
-#[ignore = "waiting for src/bin/mkdir.rs"]
+#[ignore = "waiting for crates/utilities/src/bin/mkdir.rs"]
 fn mkdir() {
     let s = Session::new();
     s.ok("mkdir", &["a", "b"]);
@@ -109,7 +110,7 @@ fn ls_long_listing() {
 }
 
 #[test]
-#[ignore = "waiting for src/bin/cp.rs"]
+#[ignore = "waiting for crates/utilities/src/bin/cp.rs"]
 fn cp() {
     let s = Session::new();
     fs::create_dir(s.path("dir")).unwrap();
@@ -127,7 +128,7 @@ fn cp() {
     s.fail("cp", &[]);
 }
 #[test]
-#[ignore = "waiting for src/bin/mv.rs"]
+#[ignore = "waiting for crates/utilities/src/bin/mv.rs"]
 fn mv() {
     let s = Session::new();
     fs::create_dir(s.path("dir")).unwrap();
@@ -140,7 +141,7 @@ fn mv() {
     s.fail("mv", &[]);
 }
 #[test]
-#[ignore = "waiting for src/bin/rm.rs"]
+#[ignore = "waiting for crates/utilities/src/bin/rm.rs"]
 fn rm() {
     let s = Session::new();
     fs::create_dir(s.path("dir")).unwrap();
